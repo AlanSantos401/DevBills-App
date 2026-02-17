@@ -14,7 +14,7 @@ const Button = ({ onPress, disabled, isLoading, className, children }: ButtonPro
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled || isLoading}
-      className={`rounded-lg px-6 py-3 flex-row items-center justify-center ${className}`}
+      className={`rounded-lg px-6 py-3 items-center justify-center w-full ${className}`}
     >
       {isLoading ? (
         <Text className="text-white font-semibold">Carregando...</Text>
@@ -33,9 +33,9 @@ export const GoogleLoginButton = ({ onPress }: GoogleLoginButtonProps) => {
   return (
     <Button
       onPress={onPress}
-      className="mt-4 bg-green-500"
+      className="mt-4 items-center justify-center bg-green-600"
     >
-      <View className="flex-row items-center justify-center gap-2">
+      <View className="flex-row items-center justify-center gap-2 px-10">
         <Svg width={24} height={24} viewBox="0 0 24 24">
           <Path
             d="M12.0003 4.75C13.7703 4.75 15.3553 5.36 16.6053 6.45L20.0303 3.02C17.9502 1.15 15.2353 0 12.0003 0C7.31031 0 3.25531 2.69 1.28931 6.61L5.27031 9.7C6.21531 6.86 8.87031 4.75 12.0003 4.75Z"

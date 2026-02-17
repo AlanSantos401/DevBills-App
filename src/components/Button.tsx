@@ -24,10 +24,10 @@ const Button = ({
 }: ButtonProps) => {
 
   const variantClasses = {
-    primary: "bg-primary-500",
-    outline: "border border-primary-500 bg-transparent",
+    primary: "bg-primary-600",
+    outline: "border border-primary-600 bg-transparent",
     secondary: "bg-gray-800",
-    success: "bg-primary-500",
+    success: "bg-primary-600",
     danger: "bg-red-500",
   }
 
@@ -44,7 +44,7 @@ const Button = ({
       activeOpacity={0.8}
       disabled={isLoading || disabled}
       className={`
-        px-5 py-3 rounded-xl items-center justify-center
+        px-5 py-4 rounded-xl items-center justify-center text-center
         ${variantClasses[variant]}
         ${fullWidth ? "w-full" : ""}
         ${(isLoading || disabled) ? "opacity-70" : ""}

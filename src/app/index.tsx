@@ -1,4 +1,4 @@
-import { ScrollView, StatusBar, Text, View } from "react-native";
+import { ScrollView, StatusBar, Text, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons"
 import { JSX } from "react";
@@ -13,6 +13,9 @@ interface Feature {
 
 export default function Home() {
   const router = useRouter()
+
+  const colorScheme = useColorScheme()
+  const isDarkMode = colorScheme === "dark"
 
   const festures: ReadonlyArray<Feature> = [
     {
@@ -43,7 +46,7 @@ export default function Home() {
 
   return (
     <SafeAreaView className="flex-1 bg-slate-900 p-5">
-      <StatusBar barStyle={"dark-content"} />
+      <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
 
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
 

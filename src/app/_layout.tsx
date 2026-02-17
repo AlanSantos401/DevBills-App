@@ -1,9 +1,16 @@
-import { Slot } from "expo-router"
+import { Stack } from "expo-router"
+import { AuthProvider } from "../context/AuthContext"
 import "../styles/global.css"
 
 export default function RootLayoutNav() {
 
   return (
-    <Slot />
+    <AuthProvider>
+      <Stack
+        screenOptions={{
+          headerShown: false
+        }}
+      />
+    </AuthProvider>
   )
 }

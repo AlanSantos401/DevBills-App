@@ -1,62 +1,153 @@
-import { ScrollView, StatusBar, Text, View, Image } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { ArrowUp, Calendar, TrendingUp, Wallet } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { GoogleSignin, isSuccessResponse, User } from "@react-native-google-signin/google-signin";
+import { Dimensions, ScrollView, Text, View } from "react-native";
+import { PieChart } from "react-native-chart-kit";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+import Card from "../components/Card";
+import { BarChartCustom } from "../components/BarChartCustom";
+import Header from "../components/Header";
+import MonthYearSelect from "../components/MonthYarSelect";
+import {
+  getTransactionsMonthly,
+  getTransactionsSummary,
+} from "../services/transactionsService";
+import type { MonthlyItem, TransactionSummary } from "../types/transactions";
+import { formatCurrency } from "../utils/formatters";
 
-export default function Dashboard() {
-  const router = useRouter();
-  const params = useLocalSearchParams<{ user: string }>();
-  const [user, setUser] = useState<User | null>(null);
+const screenWidth = Dimensions.get("window").width;
+
+const InitialSummary: TransactionSummary = {
+  balance: 0,
+  totalIncomes: 0,
+  totalExpenses: 0,
+  expenseCategory: [],
+};
+
+const Dashboard = () => {
+  const currentDate = new Date();
+  const [year, setYear] = useState(currentDate.getFullYear());
+  const [month, setMonth] = useState(currentDate.getMonth() + 1);
+  const [summary, setSummary] = useState<TransactionSummary>(InitialSummary);
+  const [monthlyItemsData, setMonthlyItemsData] = useState<MonthlyItem[]>([]);
 
   useEffect(() => {
-    if (params.user) {
-      try {
-        const parsedUser: User = JSON.parse(params.user);
-        setUser(parsedUser);
-      } catch (error) {
-        console.log("Erro ao parsear usuário:", error);
-      }
+    async function loadSummary() {
+      const response = await getTransactionsSummary(month, year);
+      setSummary(response);
     }
-  }, [params.user]);
+    loadSummary();
+  }, [month, year]);
 
-  if (!user) {
-    return (
-      <SafeAreaView className="flex-1 justify-center items-center bg-gray-200">
-        <Text className="text-gray-800 text-lg">Carregando usuário...</Text>
-      </SafeAreaView>
-    );
-  }
+  useEffect(() => {
+    async function loadMonthly() {
+      const response = await getTransactionsMonthly(month, year, 4);
+      setMonthlyItemsData(response.history);
+    }
+    loadMonthly();
+  }, [month, year]);
+
+  const pieData = summary.expenseCategory.map((item) => ({
+    name: item.categoryName,
+    amount: item.amount,
+    color: item.categoryColor,
+    legendFontColor: "#fff",
+    legendFontSize: 12,
+  }));
+
+  const barData = {
+    labels: monthlyItemsData.map((item) => item.name),
+    datasets: [
+      {
+        data: monthlyItemsData.map((item) => item.expenses),
+        color: (opacity = 1) => `rgba(255, 99, 132, ${opacity})`, // vermelho
+      },
+      {
+        data: monthlyItemsData.map((item) => item.income),
+        color: (opacity = 1) => `rgba(55, 227, 89, ${opacity})`, // verde
+      },
+    ],
+  };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-100">
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView className="flex-1">
+      <ScrollView className="flex-1 bg-gray-950 p-4 ">
+        <Header />
 
-      <ScrollView className="flex-1 p-5" showsVerticalScrollIndicator={false}>
-        <View className="items-center justify-center mt-12">
-          {user.user.photo && (
-            <Image
-              source={{ uri: user.user.photo }}
-              className="w-24 h-24 rounded-full mb-4"
+        <View className="mt-6 mb-6">
+          <Text className="text-2xl font-bold text-white mb-4">Dashboard</Text>
+          <MonthYearSelect
+            month={month}
+            year={year}
+            onMonthChange={setMonth}
+            onYearChange={setYear}
+          />
+        </View>
+
+        {/* CARDS */}
+        <View className="gap-4 mb-6">
+          <Card icon={<Wallet size={20} color="#22c55e" />} title="Saldo">
+            <Text
+              className={`text-2xl font-bold mt-2 ${summary.totalIncomes - summary.totalExpenses > 0
+                ? "text-green-500"
+                : "text-red-400"
+                }`}
+            >
+              {formatCurrency(summary.totalIncomes - summary.totalExpenses)}
+            </Text>
+          </Card>
+
+
+          <Card icon={<ArrowUp size={20} color="#22c55e" />} title="Receitas">
+            <Text className="text-2xl font-bold mt-2 text-green-500">
+              {formatCurrency(summary.totalIncomes)}
+            </Text>
+          </Card>
+
+          <Card icon={<Wallet size={20} color="#ef4444" />} title="Despesas">
+            <Text className="text-2xl font-bold mt-2 text-red-500">
+              {formatCurrency(summary.totalExpenses)}
+            </Text>
+          </Card>
+        </View>
+
+        {/* PIE CHART */}
+        <Card
+          className="mb-6"
+          icon={<TrendingUp size={19} color="#ef4444" />}
+          title="Despesas por categoria"
+        >
+          {pieData.length > 0 ? (
+            <PieChart
+              data={pieData}
+              width={screenWidth - 40}
+              height={205}
+              chartConfig={{ color: () => "#fff" }}
+              accessor="amount"
+              backgroundColor="transparent"
+              paddingLeft="5"
             />
+          ) : (
+            <Text className="text-gray-400 text-center mt-4">
+              Nenhuma despesa registrada nesse período
+            </Text>
           )}
-          <Text className="text-2xl font-bold text-gray-900">
-            {user.user.name}
-          </Text>
-          <Text className="text-gray-700 text-base">{user.user.email}</Text>
-        </View>
+        </Card>
 
-        <View className="mt-12 p-6 bg-white rounded-lg shadow-md">
-          <Text className="text-xl font-semibold text-gray-800 mb-2">
-            Bem-vindo ao DevBills!
-          </Text>
-          <Text className="text-gray-600">
-            Aqui você pode gerenciar suas finanças de forma simples e eficiente.
-          </Text>
-        </View>
+
+        <Card icon={<Calendar size={20} color="#2BC348" />} title="Histórico Mensal" className="mb-6">
+          {monthlyItemsData.length > 0 ? (
+            <BarChartCustom data={monthlyItemsData.slice(-3)} />
+          ) : (
+            <Text className="text-gray-400 text-center mt-4">
+              Nenhuma movimentação nesse período
+            </Text>
+          )}
+        </Card>
+
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
 
+export default Dashboard;

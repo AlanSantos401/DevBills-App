@@ -38,7 +38,8 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.656535372660-3opilkjtor7tefhovlslgag7fkf3rj8t"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
