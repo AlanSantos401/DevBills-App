@@ -26,7 +26,7 @@ const Button = ({ onPress, disabled, isLoading, className, children }: ButtonPro
 };
 
 interface GoogleLoginButtonProps {
-  onPress: () => void; // função de login que você vai passar
+  onPress: () => void;
 }
 
 export const GoogleLoginButton = ({ onPress }: GoogleLoginButtonProps) => {

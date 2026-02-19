@@ -5,5 +5,5 @@ export async function loginWithGoogle(idToken: string) {
     idToken,
   });
 
-  return response.data; // { token, user }
+  return response.data;
 }

@@ -30,7 +30,7 @@ export default function Header() {
   const handleSignOut = async () => {
     setIsOpen(false);
     await logout();
-    router.replace("/login");
+    router.replace("/");
   };
 
   const renderAvatar = () => {
@@ -57,7 +57,7 @@ export default function Header() {
   };
 
   return (
-    <View className="bg-gray-900 border-b border-gray-700 px-4 py-4">
+    <View className="w-full bg-gray-900 border-b border-gray-700 px-4 py-4">
       <View className="flex-row justify-between items-center">
         
         <View className="flex flex-row gap-2">

@@ -8,8 +8,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ...tailwindColors, // cores padrão
-        ...customColors,   // suas cores custom
+        ...tailwindColors, 
+        ...customColors,   
       },
     },
   },

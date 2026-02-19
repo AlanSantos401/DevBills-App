@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Alert, ScrollView, StatusBar, Text, View } from "react-native";
+import { Alert, ScrollView, StatusBar, Text, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import GoogleLoginButton from "../components/GoogleLoginButton";
 import { useAuth } from "../context/AuthContext";
@@ -7,6 +7,9 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
   const { signInWithGoogle } = useAuth();
+
+   const colorScheme = useColorScheme()
+    const isDarkMode = colorScheme === "dark"
 
   async function handleLogin() {
     try {
@@ -20,7 +23,7 @@ export default function Login() {
 
   return (
     <SafeAreaView className="flex-1 p-5 bg-gray-200">
-      <StatusBar barStyle="dark-content" />
+     <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
 
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
         <View className="min-h-screen flex items-center justify-center">
